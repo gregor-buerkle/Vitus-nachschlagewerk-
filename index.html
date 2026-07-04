@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ferrari · Porsche · Mercedes – Modell-Nachschlagewerk</title>
+<style>
+  :root{
+    --bg:#fff1e5; --card:#fffaf4; --card2:#f9ebdd; --line:#e6d9cd;
+    --text:#33302e; --muted:#6b635c; --accent:#990f3d; --accent-soft:rgba(153,15,61,.09);
+    --radius:2px; --shadow:0 1px 2px rgba(51,48,46,.07);
+    --serif:Georgia,"Times New Roman",Times,serif;
+  }
+  body[data-brand="Porsche"]{ --accent:#0d7680; --accent-soft:rgba(13,118,128,.09); }
+  body[data-brand="Mercedes"]{ --accent:#0f5499; --accent-soft:rgba(15,84,153,.09); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,"Helvetica Neue","Segoe UI",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text); min-height:100vh; line-height:1.55;
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:0 20px 80px;border-top:4px solid var(--text)}
+  header.hero{text-align:center;margin:0 0 22px;padding-top:26px;
+    border-bottom:1px solid var(--text)}
+  header.hero h1{
+    font-family:var(--serif);
+    font-size:clamp(30px,5.5vw,52px);margin:0 0 8px;letter-spacing:-.6px;font-weight:700;
+  }
+  header.hero h1 .red{color:var(--accent);font-style:italic}
+  header.hero p{
+    color:var(--muted);margin:0 0 18px;font-size:13px;
+    text-transform:uppercase;letter-spacing:1.5px;
+  }
+
+  .pickers{
+    display:flex;gap:14px;flex-wrap:wrap;justify-content:center;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;box-shadow:var(--shadow);
+  }
+  .field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:240px}
+  .field label{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700}
+  select{
+    appearance:none;background:var(--card2);color:var(--text);border:1px solid var(--line);
+    border-radius:2px;padding:14px 16px;font-size:16px;cursor:pointer;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2333302e' stroke-width='2.5'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat:no-repeat;background-position:right 16px center;padding-right:42px;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  select:disabled{opacity:.5;cursor:not-allowed}
+
+  #result{margin-top:26px;display:none}
+  .placeholder{
+    margin-top:40px;text-align:center;color:var(--muted);font-size:17px;
+    border:2px dashed var(--line);border-radius:var(--radius);padding:50px 20px;
+  }
+  .placeholder .big{font-size:42px;display:block;margin-bottom:10px}
+
+  .titlebar{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+  .titlebar h2{font-family:var(--serif);font-size:clamp(26px,4.2vw,40px);margin:0;font-weight:700;letter-spacing:-.5px}
+  .badge{
+    display:inline-block;background:var(--accent-soft);color:var(--accent);
+    border:1px solid var(--accent);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;
+  }
+  .years{color:var(--muted);font-size:16px}
+
+  section.block{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;margin-top:18px;box-shadow:var(--shadow);
+  }
+  section.block h3{
+    margin:0 0 16px;padding-bottom:11px;border-bottom:1px solid var(--line);
+    font-size:12px;text-transform:uppercase;letter-spacing:1.8px;
+    color:var(--accent);font-weight:700;display:flex;align-items:center;gap:9px;
+  }
+  section.block h3 .ico{font-size:18px}
+
+  .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .spec{background:var(--card2);border:1px solid var(--line);border-radius:2px;padding:14px 16px}
+  .spec .k{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:5px}
+  .spec .v{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:-.3px}
+
+  .note{margin-top:16px;color:var(--muted);font-size:15px}
+
+  .market-grid{display:flex;flex-wrap:wrap;gap:12px}
+  a.market{
+    display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);
+    background:var(--card2);border:1px solid var(--line);border-radius:2px;
+    padding:14px 18px;font-weight:600;font-size:15px;transition:transform .12s,border-color .12s;
+    flex:1;min-width:200px;
+  }
+  a.market:hover{transform:translateY(-2px);border-color:var(--accent)}
+  a.market .logo{
+    width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:13px;color:#fff;flex-shrink:0;
+  }
+  a.market small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+  .market-hint{color:var(--muted);font-size:13px;margin-top:14px}
+
+  .invest{font-size:16px;line-height:1.7}
+  .invest .rating{
+    display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;
+    padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px;
+  }
+  .rating.hoch{background:rgba(20,108,67,.10);color:#146c43;border:1px solid #146c43}
+  .rating.mittel{background:rgba(154,103,0,.10);color:#9a6700;border:1px solid #9a6700}
+  .rating.fahr{background:rgba(107,99,92,.10);color:#6b635c;border:1px solid #b8a99c}
+
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+  .gallery figure{margin:0;background:var(--card2);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+  .gallery img{width:100%;height:140px;object-fit:cover;display:block;background:#efe3d6}
+  .gallery figcaption{font-size:11px;color:var(--muted);padding:7px 9px;line-height:1.35}
+  .gallery figcaption a{color:var(--muted)}
+  .loading{color:var(--muted);font-size:14px;padding:8px 0}
+
+  .hero-img{width:100%;max-height:340px;object-fit:cover;border-radius:2px;margin-bottom:6px;background:#efe3d6}
+
+  /* Frag-Claude-Sektion */
+  .ask-thread{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+  .ask-msg{max-width:88%;padding:11px 15px;border-radius:3px;font-size:15px;line-height:1.6;white-space:pre-wrap}
+  .ask-msg.user{align-self:flex-end;background:var(--accent);color:#fff}
+  .ask-msg.bot{align-self:flex-start;background:var(--card2);border:1px solid var(--line)}
+  .ask-msg.bot.thinking{color:var(--muted);font-style:italic}
+  .ask-msg.bot.err{border-color:#b91c1c;color:#b91c1c;background:rgba(185,28,28,.06)}
+  .ask-input-row{display:flex;gap:10px}
+  .ask-input{
+    flex:1;background:var(--card2);color:var(--text);border:1px solid var(--line);
+    border-radius:2px;padding:13px 15px;font-size:15px;font-family:inherit;
+  }
+  .ask-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .ask-send{
+    background:var(--accent);color:#fff;border:none;border-radius:2px;padding:0 22px;
+    font-size:15px;font-weight:700;cursor:pointer;transition:opacity .12s;
+  }
+  .ask-send:hover{opacity:.88}
+  .ask-send:disabled{opacity:.45;cursor:not-allowed}
+  .ask-examples{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .ask-chip{
+    background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;transition:border-color .12s,color .12s;
+  }
+  .ask-chip:hover{border-color:var(--accent);color:var(--text)}
+  .ask-key-note{font-size:12px;color:var(--muted);margin-top:12px}
+  .ask-key-note a{color:var(--accent);cursor:pointer;text-decoration:underline}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px;line-height:1.7}
+  footer a{color:var(--muted)}
+  .count{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1><span class="red">Ferrari</span> · Porsche · Mercedes</h1>
+    <p>Das große Modell-Nachschlagewerk — gebaut von Vitus &amp; Papa Gregor 🏎️</p>
+  </header>
+
+  <div class="pickers">
+    <div class="field">
+      <label for="brand">1 · Marke wählen</label>
+      <select id="brand">
+        <option value="">— Marke auswählen —</option>
+        <option value="Ferrari">Ferrari</option>
+        <option value="Porsche">Porsche</option>
+        <option value="Mercedes">Mercedes-Benz</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="model">2 · Modell wählen</label>
+      <select id="model" disabled>
+        <option value="">— zuerst Marke wählen —</option>
+      </select>
+    </div>
+  </div>
+  <div class="count" id="count"></div>
+
+  <div class="placeholder" id="placeholder">
+    <span class="big">🔎</span>
+    Wähle oben eine Marke und ein Modell aus —<br>dann erscheinen hier alle Details.
+  </div>
+
+  <div id="result"></div>
+
+  <footer>
+    Daten zu Anschauungs- &amp; Bildungszwecken, ohne Gewähr. Bilder live von
+    <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>
+    (jeweilige Lizenz/Urheber siehe Bildunterschrift).<br>
+    Marktangebote sind Such-Links zu den jeweiligen Portalen.
+  </footer>
+</div>
+
+<script>
+/* =========================================================================
+   DATENBASIS  —  leicht erweiterbar.
+   Felder (alle außer name optional): from, to, power, engine, prod, accel,
+   vmax, drive, note, invest {level:'hoch'|'mittel'|'fahr', text}, wiki
+   ========================================================================= */
+const DATA = {
+  Ferrari: [
+    {name:"125 S", from:1947, to:1947, power:"118 PS", engine:"1,5 L V12", prod:"2", note:"Der allererste Ferrari überhaupt.", wiki:"Ferrari 125 S",
+      invest:{level:"hoch", text:"Historisch unbezahlbar – der Ursprung der Marke. Quasi nie am Markt."}},
+    {name:"166 Inter", from:1948, to:1950, power:"110 PS", engine:"2,0 L V12", prod:"ca. 37", wiki:"Ferrari 166"},
+    {name:"250 GT California Spider", from:1957, to:1963, power:"ca. 280 PS", engine:"3,0 L V12", prod:"ca. 106", wiki:"Ferrari 250#250_GT_California_Spider",
+      invest:{level:"hoch", text:"Eines der begehrtesten Sammlerautos der Welt; Auktionspreise im zweistelligen Millionenbereich."}},
+    {name:"250 Testa Rossa", from:1957, to:1961, power:"300 PS", engine:"3,0 L V12", prod:"ca. 34", wiki:"Ferrari 250 Testa Rossa",
+      invest:{level:"hoch", text:"Legendärer Sportwagen-Rennwagen; einer der teuersten je versteigerten Ferraris."}},
+    {name:"250 GTO", from:1962, to:1964, power:"300 PS", engine:"3,0 L V12", prod:"36", accel:"6,1 s", vmax:"280 km/h", wiki:"Ferrari 250 GTO",
+      invest:{level:"hoch", text:"Der ‚heilige Gral‘ unter Sammlerautos. Verkäufe jenseits von 50 Mio. USD – kontinuierlich steigend."}},
+    {name:"275 GTB/4", from:1966, to:1968, power:"300 PS", engine:"3,3 L V12", prod:"ca. 330", wiki:"Ferrari 275",
+      invest:{level:"hoch", text:"Sehr gesucht, stabile Wertsteigerung im Millionenbereich."}},
+    {name:"365 GTB/4 Daytona", from:1968, to:1973, power:"352 PS", engine:"4,4 L V12", prod:"ca. 1.406", accel:"5,4 s", vmax:"280 km/h", wiki:"Ferrari Daytona",
+      invest:{level:"hoch", text:"Ikone der 70er, klare Aufwärtstendenz; Spider-Versionen besonders teuer."}},
+    {name:"Dino 246 GT", from:1969, to:1974, power:"195 PS", engine:"2,4 L V6", prod:"ca. 3.569", wiki:"Dino 246",
+      invest:{level:"hoch", text:"Lange unterschätzt, inzwischen stark gesucht – deutliche Wertzuwächse."}},
+    {name:"365 GT4 BB / 512 BB (Berlinetta Boxer)", from:1973, to:1984, power:"340–360 PS", engine:"4,4 / 5,0 L Flat-12", prod:"ca. 2.300", wiki:"Ferrari Berlinetta Boxer",
+      invest:{level:"mittel", text:"Erster Mittelmotor-12-Zylinder für die Straße; solide steigend."}},
+    {name:"308 GTB / GTS", from:1975, to:1985, power:"240–255 PS", engine:"3,0 L V8", prod:"ca. 12.000", wiki:"Ferrari 308",
+      invest:{level:"mittel", text:"Der ‚Magnum‘-Ferrari. Frühe Vetroresina-Modelle gesucht; gute Einstiegsklassiker."}},
+    {name:"328 GTB / GTS", from:1985, to:1989, power:"270 PS", engine:"3,2 L V8", prod:"ca. 7.400", wiki:"Ferrari 328",
+      invest:{level:"mittel", text:"Gilt als sehr zuverlässig; stabile bis leicht steigende Werte."}},
+    {name:"Testarossa", from:1984, to:1991, power:"390 PS", engine:"4,9 L Flat-12", prod:"ca. 7.177", accel:"5,8 s", vmax:"290 km/h", wiki:"Ferrari Testarossa",
+      invest:{level:"mittel", text:"80er-Ikone, in den letzten Jahren stark gestiegen – Monospecchio besonders gefragt."}},
+    {name:"288 GTO", from:1984, to:1987, power:"400 PS", engine:"2,9 L V8 Bi-Turbo", prod:"272", accel:"4,9 s", vmax:"305 km/h", wiki:"Ferrari 288 GTO",
+      invest:{level:"hoch", text:"Ur-Supercar der GTO-Linie; sehr selten, Millionenpreise mit klarem Aufwärtstrend."}},
+    {name:"F40", from:1987, to:1992, power:"478 PS", engine:"2,9 L V8 Bi-Turbo", prod:"ca. 1.311", accel:"4,1 s", vmax:"324 km/h", wiki:"Ferrari F40",
+      invest:{level:"hoch", text:"Der vielleicht beliebteste Ferrari aller Zeiten – letztes von Enzo freigegebenes Auto. ‚Blue Chip‘."}},
+    {name:"348", from:1989, to:1995, power:"300–320 PS", engine:"3,4 L V8", prod:"ca. 8.800", wiki:"Ferrari 348",
+      invest:{level:"fahr", text:"Günstiger Einstieg in den V8-Ferrari; eher Fahrauto als Wertanlage."}},
+    {name:"512 TR", from:1991, to:1994, power:"428 PS", engine:"4,9 L Flat-12", prod:"ca. 2.280", wiki:"Ferrari Testarossa#512_TR",
+      invest:{level:"mittel", text:"Weiterentwicklung der Testarossa, zunehmend gesucht."}},
+    {name:"456 GT / GTA", from:1992, to:2003, power:"442 PS", engine:"5,5 L V12", prod:"ca. 3.289", wiki:"Ferrari 456",
+      invest:{level:"fahr", text:"Eleganter V12-2+2; aktuell günstig, eher Liebhaber- als Anlageobjekt."}},
+    {name:"F355", from:1994, to:1999, power:"380 PS", engine:"3,5 L V8", prod:"ca. 11.273", accel:"4,7 s", vmax:"295 km/h", wiki:"Ferrari F355",
+      invest:{level:"mittel", text:"Von vielen als schönster Serien-V8 gesehen; Handschalter steigen deutlich."}},
+    {name:"F50", from:1995, to:1997, power:"520 PS", engine:"4,7 L V12", prod:"349", accel:"3,8 s", vmax:"325 km/h", wiki:"Ferrari F50",
+      invest:{level:"hoch", text:"F1-Technik für die Straße; sehr selten, Werte im hohen Millionenbereich."}},
+    {name:"550 Maranello", from:1996, to:2001, power:"485 PS", engine:"5,5 L V12", prod:"ca. 3.600", wiki:"Ferrari 550",
+      invest:{level:"mittel", text:"Rückkehr zum Front-V12; gilt als kommender Klassiker, Werte ziehen an."}},
+    {name:"360 Modena / Spider", from:1999, to:2005, power:"400 PS", engine:"3,6 L V8", prod:"ca. 17.000", wiki:"Ferrari 360",
+      invest:{level:"fahr", text:"Hohe Stückzahl; günstiger Einstieg, Handschalter etwas gesuchter."}},
+    {name:"Enzo Ferrari", from:2002, to:2004, power:"660 PS", engine:"6,0 L V12", prod:"400", accel:"3,4 s", vmax:"350 km/h", wiki:"Ferrari Enzo",
+      invest:{level:"hoch", text:"Teil der ‚Heilige Fünf‘ Hypercars; stabile Millionenwerte, weiter steigend."}},
+    {name:"612 Scaglietti", from:2004, to:2011, power:"540 PS", engine:"5,7 L V12", prod:"ca. 3.000", wiki:"Ferrari 612 Scaglietti",
+      invest:{level:"fahr", text:"Großer V12-GT; aktuell sehr günstig für einen V12-Ferrari."}},
+    {name:"F430", from:2004, to:2009, power:"490 PS", engine:"4,3 L V8", prod:"ca. 15.000", accel:"4,0 s", vmax:"315 km/h", wiki:"Ferrari F430",
+      invest:{level:"fahr", text:"Solider Einstieg; Scuderia-Version deutlich gesuchter."}},
+    {name:"599 GTB Fiorano", from:2006, to:2012, power:"620 PS", engine:"6,0 L V12", prod:"ca. 3.500", accel:"3,7 s", vmax:"330 km/h", wiki:"Ferrari 599",
+      invest:{level:"mittel", text:"Letzter großer Handschalter-V12 (sehr selten) – diese Variante besonders wertvoll."}},
+    {name:"California / California T", from:2008, to:2017, power:"460–560 PS", engine:"4,3 V8 / 3,9 V8 Turbo", prod:"hoch", wiki:"Ferrari California",
+      invest:{level:"fahr", text:"Komfort-Cabrio, hohe Stückzahl; klares Fahrauto."}},
+    {name:"458 Italia / Speciale", from:2009, to:2015, power:"570–605 PS", engine:"4,5 L V8", prod:"hoch", accel:"3,4 s", vmax:"325 km/h", wiki:"Ferrari 458",
+      invest:{level:"mittel", text:"Letzter Saug-V8 der Mittelmotor-Reihe; ‚Speciale‘ bereits im Wert gestiegen."}},
+    {name:"FF", from:2011, to:2016, power:"660 PS", engine:"6,3 L V12", prod:"ca. 2.300", wiki:"Ferrari FF",
+      invest:{level:"fahr", text:"Erster Allrad-Ferrari (Shooting Brake); günstiger V12-Einstieg."}},
+    {name:"F12berlinetta", from:2012, to:2017, power:"740 PS", engine:"6,3 L V12", prod:"hoch", accel:"3,1 s", vmax:"340 km/h", wiki:"Ferrari F12berlinetta",
+      invest:{level:"mittel", text:"Letzte Saug-V12-Generation; der seltene tdf ist bereits stark gestiegen."}},
+    {name:"LaFerrari", from:2013, to:2018, power:"963 PS", engine:"6,3 V12 Hybrid", prod:"499 (+210 Aperta)", accel:"2,6 s", vmax:"350+ km/h", wiki:"Ferrari LaFerrari",
+      invest:{level:"hoch", text:"Hybrid-Flaggschiff der Hypercar-Reihe; deutlich über Neupreis, stabil steigend."}},
+    {name:"488 GTB / Pista", from:2015, to:2019, power:"670–720 PS", engine:"3,9 L V8 Turbo", prod:"hoch", wiki:"Ferrari 488",
+      invest:{level:"mittel", text:"GTB ist Fahrauto; die ‚Pista‘ ist gesuchtes Sammlerstück."}},
+    {name:"812 Superfast / GTS", from:2017, to:2023, power:"800 PS", engine:"6,5 L V12", prod:"hoch", accel:"2,9 s", vmax:"340 km/h", wiki:"Ferrari 812 Superfast",
+      invest:{level:"mittel", text:"Stärkster Serien-Saug-V12; als ‚letzte ihrer Art‘ langfristig interessant."}},
+    {name:"Roma", from:2020, to:"heute", power:"620 PS", engine:"3,9 L V8 Turbo", prod:"laufend", wiki:"Ferrari Roma",
+      invest:{level:"fahr", text:"Elegantes Coupé; primär ein Fahrauto."}},
+    {name:"F8 Tributo / Spider", from:2019, to:2023, power:"720 PS", engine:"3,9 L V8 Turbo", prod:"hoch", wiki:"Ferrari F8",
+      invest:{level:"fahr", text:"Letzter reiner V8 ohne Hybrid; solide, aber hohe Stückzahl."}},
+    {name:"SF90 Stradale", from:2019, to:"heute", power:"1.000 PS", engine:"4,0 V8 Plug-in-Hybrid", prod:"laufend", accel:"2,5 s", vmax:"340 km/h", wiki:"Ferrari SF90 Stradale",
+      invest:{level:"fahr", text:"Technik-Flaggschiff; aktuell eher Fahrauto, XX-Versionen gesuchter."}},
+    {name:"296 GTB / GTS", from:2022, to:"heute", power:"830 PS", engine:"3,0 V6 Plug-in-Hybrid", prod:"laufend", accel:"2,9 s", wiki:"Ferrari 296",
+      invest:{level:"fahr", text:"Erster Serien-V6 seit dem Dino; spannend, aber noch jung."}},
+    {name:"Purosangue", from:2022, to:"heute", power:"725 PS", engine:"6,5 L V12", prod:"laufend", wiki:"Ferrari Purosangue",
+      invest:{level:"mittel", text:"Erster Ferrari mit vier Türen/Sitzen und V12; sehr hohe Nachfrage, Wartelisten."}},
+    {name:"Daytona SP3", from:2022, to:"heute", power:"840 PS", engine:"6,5 L V12", prod:"599", wiki:"Ferrari Daytona SP3",
+      invest:{level:"hoch", text:"Limitierte ‚Icona‘-Serie; bereits deutlich über Listenpreis gehandelt."}},
+    {name:"12Cilindri", from:2024, to:"heute", power:"830 PS", engine:"6,5 L V12", prod:"laufend", wiki:"Ferrari 12Cilindri",
+      invest:{level:"fahr", text:"Neuestes V12-Flaggschiff; Bekenntnis zum Saugmotor, noch zu jung für Bewertung."}}
+  ],
+  Porsche: [
+    {name:"356", from:1948, to:1965, power:"40–95 PS", engine:"1,1–1,6 L Boxer", prod:"ca. 76.000", wiki:"Porsche 356",
+      invest:{level:"hoch", text:"Der erste Serien-Porsche; frühe ‚Pre-A‘ und Speedster stark gesucht."}},
+    {name:"550 Spyder", from:1953, to:1956, power:"110 PS", engine:"1,5 L Boxer", prod:"ca. 90", wiki:"Porsche 550",
+      invest:{level:"hoch", text:"Legendärer Rennspyder (James Dean); Millionenwerte."}},
+    {name:"911 (O-Serie / Urelfer)", from:1963, to:1973, power:"130–190 PS", engine:"2,0–2,4 L Boxer", prod:"hoch", wiki:"Porsche 911 (Urmodell)",
+      invest:{level:"hoch", text:"Frühe kurze Radstände (SWB) sind besonders begehrt und stabil im Wert."}},
+    {name:"912", from:1965, to:1969, power:"90 PS", engine:"1,6 L Boxer", prod:"ca. 32.000", wiki:"Porsche 912",
+      invest:{level:"mittel", text:"Vierzylinder-Einstiegs-Elfer; lange günstig, inzwischen gesucht."}},
+    {name:"914", from:1969, to:1976, power:"80–110 PS", engine:"1,7–2,0 Boxer / 916 6-Zyl.", prod:"ca. 118.000", wiki:"VW-Porsche 914",
+      invest:{level:"fahr", text:"Günstiger Klassiker-Einstieg; seltener 914/6 deutlich wertvoller."}},
+    {name:"911 Carrera RS 2.7", from:1972, to:1973, power:"210 PS", engine:"2,7 L Boxer", prod:"ca. 1.580", accel:"5,8 s", vmax:"245 km/h", wiki:"Porsche 911 Carrera RS 2.7",
+      invest:{level:"hoch", text:"Der heiligste aller Elfer-Klassiker; ‚Lightweight‘ im hohen sechs-/siebenstelligen Bereich."}},
+    {name:"911 Turbo 3.0 (930)", from:1975, to:1977, power:"260 PS", engine:"3,0 L Boxer Turbo", prod:"ca. 2.800", wiki:"Porsche 930",
+      invest:{level:"hoch", text:"Erster 911 Turbo, der ‚Witwenmacher‘; frühe 3.0 besonders gesucht."}},
+    {name:"924", from:1976, to:1988, power:"125–177 PS", engine:"2,0–2,5 L Reihe-4", prod:"ca. 150.000", wiki:"Porsche 924",
+      invest:{level:"fahr", text:"Sehr günstiger Einstieg; nur 924 Carrera GT/GTS sind Sammlerstücke."}},
+    {name:"928", from:1977, to:1995, power:"240–350 PS", engine:"4,5–5,4 L V8", prod:"ca. 61.000", wiki:"Porsche 928",
+      invest:{level:"mittel", text:"V8-Gran-Turismo; späte GTS-Modelle stark gestiegen, frühe noch günstig."}},
+    {name:"944", from:1982, to:1991, power:"163–250 PS", engine:"2,5–3,0 Reihe-4 (Turbo)", prod:"ca. 163.000", wiki:"Porsche 944",
+      invest:{level:"fahr", text:"Beliebter Youngtimer; 944 Turbo (951) als gesuchteste Variante steigend."}},
+    {name:"959", from:1986, to:1993, power:"450 PS", engine:"2,85 L Boxer Bi-Turbo", prod:"ca. 337", accel:"3,7 s", vmax:"317 km/h", wiki:"Porsche 959",
+      invest:{level:"hoch", text:"Technologie-Supercar der 80er; Millionenwerte mit klarem Aufwärtstrend."}},
+    {name:"964 (Carrera / Turbo)", from:1989, to:1994, power:"250–360 PS", engine:"3,6 L Boxer", prod:"ca. 63.000", wiki:"Porsche 964",
+      invest:{level:"mittel", text:"Erste moderne Elfer-Generation; RS und Turbo 3.6 stark gestiegen."}},
+    {name:"968", from:1992, to:1995, power:"240 PS", engine:"3,0 L Reihe-4", prod:"ca. 12.800", wiki:"Porsche 968",
+      invest:{level:"mittel", text:"Letzter Transaxle-Vierzylinder; seltene CS/Turbo S sehr wertvoll."}},
+    {name:"993 (Carrera)", from:1994, to:1998, power:"272–285 PS", engine:"3,6 L Boxer", prod:"ca. 68.000", wiki:"Porsche 993",
+      invest:{level:"hoch", text:"Letzter luftgekühlter 911 – allein deshalb sehr begehrt und wertstabil steigend."}},
+    {name:"993 Turbo", from:1995, to:1998, power:"408–450 PS", engine:"3,6 L Boxer Bi-Turbo", prod:"ca. 6.000", accel:"4,5 s", vmax:"290 km/h", wiki:"Porsche 993",
+      invest:{level:"hoch", text:"Erster Bi-Turbo-Allrad-Elfer, luftgekühlt; ‚Blue Chip‘ unter den 911 Turbo."}},
+    {name:"Boxster (986)", from:1996, to:2004, power:"204–260 PS", engine:"2,5–3,2 L Boxer", prod:"hoch", wiki:"Porsche Boxster",
+      invest:{level:"fahr", text:"Rettete Porsche in den 90ern; heute sehr günstiges Roadster-Vergnügen."}},
+    {name:"911 (996)", from:1997, to:2005, power:"300–320 PS", engine:"3,4–3,6 L Boxer", prod:"hoch", wiki:"Porsche 996",
+      invest:{level:"fahr", text:"Erster wassergekühlter 911; günstigster Einstieg, aber langsam Bodenbildung."}},
+    {name:"911 GT3 (996)", from:1999, to:2005, power:"360–381 PS", engine:"3,6 L Boxer", prod:"selten", accel:"4,5 s", vmax:"306 km/h", wiki:"Porsche 996#GT3",
+      invest:{level:"mittel", text:"Erster GT3; als Beginn der Baureihe zunehmend gesucht."}},
+    {name:"Carrera GT", from:2004, to:2007, power:"612 PS", engine:"5,7 L V10", prod:"1.270", accel:"3,9 s", vmax:"330 km/h", wiki:"Porsche Carrera GT",
+      invest:{level:"hoch", text:"V10-Supercar mit Handschaltung; einer der stärksten Wertsteigerer der letzten Jahre."}},
+    {name:"Cayenne (955)", from:2002, to:2010, power:"250–521 PS", engine:"3,2 V6 – 4,5/4,8 V8", prod:"hoch", wiki:"Porsche Cayenne",
+      invest:{level:"fahr", text:"Erster Porsche-SUV; sicherte die Zukunft der Marke, aber reines Gebrauchsauto."}},
+    {name:"Cayman (987)", from:2005, to:2012, power:"245–330 PS", engine:"2,7–3,4 L Boxer", prod:"hoch", wiki:"Porsche Cayman",
+      invest:{level:"fahr", text:"Mittelmotor-Coupé; günstig, der seltene Cayman R wertstabiler."}},
+    {name:"911 (997)", from:2004, to:2012, power:"325–530 PS", engine:"3,6–3,8 L Boxer", prod:"hoch", wiki:"Porsche 997",
+      invest:{level:"mittel", text:"Von vielen geschätzte Generation; GT- und Turbo-Modelle gesucht."}},
+    {name:"911 GT3 RS (997)", from:2006, to:2012, power:"415–450 PS", engine:"3,6–4,0 L Boxer", prod:"selten", wiki:"Porsche 997#GT3_RS",
+      invest:{level:"hoch", text:"Besonders der 4.0 RS gilt als moderner Klassiker mit hohen Werten."}},
+    {name:"Panamera", from:2009, to:"heute", power:"300–700 PS", engine:"V6 / V8 / Hybrid", prod:"hoch", wiki:"Porsche Panamera",
+      invest:{level:"fahr", text:"Sport-Limousine; reines Fahrauto."}},
+    {name:"918 Spyder", from:2013, to:2015, power:"887 PS", engine:"4,6 V8 Plug-in-Hybrid", prod:"918", accel:"2,6 s", vmax:"345 km/h", wiki:"Porsche 918 Spyder",
+      invest:{level:"hoch", text:"Hybrid-Hypercar; deutlich über Neupreis, ‚Weissach‘-Paket besonders gesucht."}},
+    {name:"Macan", from:2014, to:"heute", power:"245–639 PS", engine:"4-/6-Zyl. & Elektro", prod:"hoch", wiki:"Porsche Macan",
+      invest:{level:"fahr", text:"Kompakt-SUV, Bestseller; reines Gebrauchsauto."}},
+    {name:"911 (991)", from:2011, to:2019, power:"350–607 PS", engine:"3,0–4,0 Boxer (Turbo)", prod:"hoch", wiki:"Porsche 991",
+      invest:{level:"fahr", text:"Letzter mit Saugmotor (bis 2015); Sondermodelle gesucht, Basis Fahrauto."}},
+    {name:"911 R (991)", from:2016, to:2016, power:"500 PS", engine:"4,0 L Boxer", prod:"991", accel:"3,8 s", vmax:"323 km/h", wiki:"Porsche 991#911_R",
+      invest:{level:"hoch", text:"Puristen-Elfer mit Handschaltung; sofort hoch gehandelt, sehr wertstabil."}},
+    {name:"911 GT3 RS (991)", from:2015, to:2019, power:"500–520 PS", engine:"4,0 L Boxer", prod:"selten", wiki:"Porsche 991#GT3_RS",
+      invest:{level:"mittel", text:"Track-Tool mit Straßenzulassung; gefragt, Werte stabil."}},
+    {name:"718 Boxster / Cayman (982)", from:2016, to:"heute", power:"300–500 PS", engine:"2,0/2,5 Turbo & 4,0 Saug", prod:"hoch", wiki:"Porsche 718",
+      invest:{level:"mittel", text:"Vierzylinder als Basis; die Saug-Sechszylinder GTS 4.0 / GT4 sind gesucht."}},
+    {name:"911 (992)", from:2019, to:"heute", power:"385–650 PS", engine:"3,0–3,7 Boxer Turbo", prod:"laufend", wiki:"Porsche 992",
+      invest:{level:"fahr", text:"Aktuelle Generation; Basis ist Fahrauto, GT-Modelle wertstabil."}},
+    {name:"Taycan", from:2019, to:"heute", power:"408–1.034 PS", engine:"Elektro (2 Motoren)", prod:"laufend", accel:"2,4 s (Turbo GT)", wiki:"Porsche Taycan",
+      invest:{level:"fahr", text:"Erster Elektro-Porsche; technisch stark, aber als E-Auto schneller Wertverlust."}},
+    {name:"911 GT3 (992)", from:2021, to:"heute", power:"510 PS", engine:"4,0 L Boxer", prod:"laufend", accel:"3,4 s", vmax:"318 km/h", wiki:"Porsche 992#GT3",
+      invest:{level:"mittel", text:"Hochdrehender Saug-Sechszylinder; sehr gefragt, oft über Liste gehandelt."}},
+    {name:"911 GT3 RS (992)", from:2022, to:"heute", power:"525 PS", engine:"4,0 L Boxer", prod:"laufend", wiki:"Porsche 992#GT3_RS",
+      invest:{level:"mittel", text:"Extrem-Aero-Version; hohe Nachfrage und Aufpreise."}},
+    {name:"911 Dakar (992)", from:2022, to:2023, power:"480 PS", engine:"3,0 L Boxer Bi-Turbo", prod:"2.500", wiki:"Porsche 992#Dakar",
+      invest:{level:"hoch", text:"Limitierter Offroad-Elfer; sofort über Neupreis gehandelt."}},
+    {name:"911 S/T (992)", from:2023, to:"heute", power:"525 PS", engine:"4,0 L Boxer", prod:"1.963", wiki:"Porsche 992#S/T",
+      invest:{level:"hoch", text:"Leichtester 992 mit Handschaltung zum 60. Jubiläum; stark limitiert, hohe Aufpreise."}}
+  ],
+  Mercedes: [
+    {name:"35 PS", from:1901, to:1902, power:"35 PS", engine:"5,9 L R4", note:"Gilt als erstes modernes Automobil.", wiki:"Mercedes 35 PS",
+      invest:{level:"hoch", text:"Museal – der Urahn des modernen Autos. Praktisch nie am Markt."}},
+    {name:"SSK (W06)", from:1928, to:1932, power:"170–225 PS (Kompressor)", engine:"7,1 L R6 Kompressor", prod:"ca. 33", wiki:"Mercedes-Benz SSK",
+      invest:{level:"hoch", text:"Vorkriegs-Ikone; einer der wertvollsten Vorkriegs-Mercedes überhaupt."}},
+    {name:"770 „Großer Mercedes\" (W07)", from:1930, to:1938, power:"150–230 PS", engine:"7,7 L R8", wiki:"Mercedes-Benz 770",
+      invest:{level:"hoch", text:"Repräsentations-Staatslimousine; sehr selten und hochpreisig."}},
+    {name:"500 K / 540 K (W29)", from:1934, to:1939, power:"100–180 PS (Kompressor)", engine:"5,0/5,4 L R8", prod:"ca. 761", wiki:"Mercedes-Benz 500 K",
+      invest:{level:"hoch", text:"Der Special Roadster erzielt zweistellige Millionenbeträge – absolutes Spitzensammlerstück."}},
+    {name:"300 „Adenauer\" (W186)", from:1951, to:1957, power:"115–160 PS", engine:"3,0 L R6", wiki:"Mercedes-Benz Typ 300",
+      invest:{level:"mittel", text:"Repräsentative Nachkriegs-Staatskarosse; solide gesucht, Cabrios teuer."}},
+    {name:"300 SL „Flügeltürer\" (W198)", from:1954, to:1957, power:"215 PS", engine:"3,0 L R6 (Einspritzung)", prod:"1.400", accel:"~8,8 s", vmax:"~250 km/h", wiki:"Mercedes-Benz 300 SL",
+      invest:{level:"hoch", text:"Der berühmte Flügeltürer – Blue Chip, Werte im hohen sechs- bis siebenstelligen Bereich."}},
+    {name:"190 SL (W121)", from:1955, to:1963, power:"105 PS", engine:"1,9 L R4", prod:"25.881", wiki:"Mercedes-Benz 190 SL",
+      invest:{level:"mittel", text:"Eleganter kleiner Bruder des 300 SL; stabil bis steigend, restaurierte Stücke gesucht."}},
+    {name:"300 SL Roadster (W198)", from:1957, to:1963, power:"215–225 PS", engine:"3,0 L R6", prod:"1.858", wiki:"Mercedes-Benz 300 SL",
+      invest:{level:"hoch", text:"Offene Version des Flügeltürers; ebenfalls Millionenklasse, Disc-Brake-Modelle besonders gefragt."}},
+    {name:"230/250/280 SL „Pagode\" (W113)", from:1963, to:1971, power:"150–170 PS", engine:"2,3–2,8 L R6", prod:"48.912", wiki:"Mercedes-Benz W 113",
+      invest:{level:"hoch", text:"Zeitloser Roadster; kontinuierlich steigende Werte, 280 SL mit Schaltgetriebe gesucht."}},
+    {name:"280 SE 3.5 Cabriolet (W111)", from:1969, to:1971, power:"200 PS", engine:"3,5 L V8", wiki:"Mercedes-Benz W 111",
+      invest:{level:"hoch", text:"Das „Heckflossen\"-Cabrio gilt als eines der schönsten Nachkriegs-Mercedes – sehr wertvoll."}},
+    {name:"600 „Großer Mercedes\" (W100)", from:1963, to:1981, power:"250 PS", engine:"6,3 L V8", prod:"2.677", wiki:"Mercedes-Benz 600",
+      invest:{level:"hoch", text:"Luxus-Flaggschiff der 60er (Staatschefs, Stars); Pullman-Versionen im Millionenbereich."}},
+    {name:"300 SEL 6.3 (W109)", from:1968, to:1972, power:"250 PS", engine:"6,3 L V8", prod:"6.526", wiki:"Mercedes-Benz W 109",
+      invest:{level:"mittel", text:"Die „Q-Ship\"-Limousine mit 600er-Motor; als Ur-AMG-Basis zunehmend gesucht."}},
+    {name:"SL (R107)", from:1971, to:1989, power:"150–245 PS", engine:"2,8 R6 – 5,6 V8", prod:"ca. 237.287", wiki:"Mercedes-Benz R 107",
+      invest:{level:"fahr", text:"Langlebiger Dauerbrenner; günstiger Klassiker-Einstieg, gepflegte 500/560 SL gesuchter."}},
+    {name:"450 SEL 6.9 (W116)", from:1975, to:1980, power:"286 PS", engine:"6,9 L V8", prod:"7.380", wiki:"Mercedes-Benz 450 SEL 6.9",
+      invest:{level:"mittel", text:"Souveräne Hochleistungslimousine der 70er; solide Wertentwicklung."}},
+    {name:"190 E 2.3-16 / 2.5-16 (W201)", from:1983, to:1993, power:"185–235 PS", engine:"2,3/2,5 L R4 16V (Cosworth)", wiki:"Mercedes-Benz Baureihe 201",
+      invest:{level:"mittel", text:"DTM-Legende „Baby-Benz\"; Evolution-Modelle stark gestiegen, 16V generell gesucht."}},
+    {name:"500 E / E 500 (W124)", from:1990, to:1995, power:"326 PS", engine:"5,0 L V8", prod:"ca. 10.479", wiki:"Mercedes-Benz Baureihe 124",
+      invest:{level:"mittel", text:"Bei Porsche mitgebaute Q-Ship-Limousine; als Youngtimer klar im Aufwind."}},
+    {name:"CLK GTR", from:1997, to:1999, power:"612 PS", engine:"6,9 L V12", prod:"ca. 28", wiki:"Mercedes-Benz CLK GTR",
+      invest:{level:"hoch", text:"Homologations-Hypercar der GT1-Ära; extrem selten, zweistellige Millionenwerte."}},
+    {name:"SLR McLaren (C199)", from:2003, to:2010, power:"626 PS", engine:"5,4 L V8 Kompressor", prod:"ca. 2.157", accel:"3,8 s", vmax:"334 km/h", wiki:"Mercedes-Benz SLR McLaren",
+      invest:{level:"mittel", text:"Mercedes-McLaren-GT; lange stabil, seltene 722/Stirling Moss deutlich teurer."}},
+    {name:"SLS AMG (C197)", from:2010, to:2014, power:"571–631 PS", engine:"6,2 L V8", accel:"3,8 s", vmax:"317 km/h", wiki:"Mercedes-Benz SLS AMG",
+      invest:{level:"mittel", text:"Moderne Flügeltüren-Neuauflage mit Saug-V8; als „letzter echter AMG-V8-Sportwagen\" gesucht."}},
+    {name:"AMG GT (C190)", from:2014, to:2021, power:"462–585 PS", engine:"4,0 L V8 Biturbo", wiki:"Mercedes-AMG GT",
+      invest:{level:"fahr", text:"Front-Mittelmotor-Sportwagen; solides Fahrauto, R- und Black-Series-Modelle gesuchter."}},
+    {name:"AMG GT Black Series", from:2020, to:2021, power:"730 PS", engine:"4,0 L V8 Biturbo (Flatplane)", wiki:"Mercedes-AMG GT",
+      invest:{level:"mittel", text:"Stärkster AMG-V8; limitiert und bereits über Neupreis gehandelt."}},
+    {name:"G-Klasse (W463)", from:1979, to:"heute", power:"156–612 PS", engine:"R6 – V8 Biturbo", note:"Geländewagen-Ikone seit über 40 Jahren.", wiki:"Mercedes-Benz G-Klasse",
+      invest:{level:"fahr", text:"Kult-Geländewagen; frühe W461/463 und AMG-Versionen wertstabil, Basis reines Fahrauto."}},
+    {name:"AMG One", from:2022, to:"heute", power:"1.063 PS", engine:"1,6 L V6 Plug-in-Hybrid (F1)", prod:"275", accel:"~2,9 s", vmax:"352 km/h", wiki:"Mercedes-AMG One",
+      invest:{level:"hoch", text:"F1-Technik für die Straße; streng limitiert, wird deutlich über Listenpreis gehandelt."}}
+  ]
+};
+const WIKIDATA_EXTRA = [{"brand":"Ferrari","name":"Mythos","from":1950,"wiki":"Ferrari Mythos"},{"brand":"Ferrari","name":"500 Mondial","from":1953,"prod":"31","wiki":"Ferrari 500 Mondial"},{"brand":"Ferrari","name":"365 GTB/4","from":1968,"prod":"1284","wiki":"Ferrari 365 GTB/4"},{"brand":"Ferrari","name":"512 S Modulo","from":1970,"wiki":"Ferrari 512 S Modulo"},{"brand":"Ferrari","name":"P4/5","from":2005,"wiki":"Ferrari P4/5"},{"brand":"Ferrari","name":"458","from":2009,"wiki":"Ferrari 458"},{"brand":"Ferrari","name":"LaFerrari","from":2013,"prod":"499","wiki":"Ferrari LaFerrari"},{"brand":"Ferrari","name":"Roma","from":2019,"wiki":"Ferrari Roma"},{"brand":"Ferrari","name":"296 GTB","from":2021,"wiki":"Ferrari 296"},{"brand":"Ferrari","name":"Daytona SP3","from":2021,"wiki":"Ferrari Daytona SP3"},{"brand":"Ferrari","name":"Purosangue","from":2022,"wiki":"Ferrari Purosangue"},{"brand":"Ferrari","name":"Luce","from":2026,"wiki":"Ferrari Luce"},{"brand":"Ferrari","name":"12Cilindri","wiki":"Ferrari 12Cilindri"},{"brand":"Ferrari","name":"156/85","wiki":"Ferrari 156/85"},{"brand":"Ferrari","name":"166","wiki":"Ferrari 166"},{"brand":"Ferrari","name":"195","wiki":"Ferrari 195"},{"brand":"Ferrari","name":"212","wiki":"Ferrari 212"},{"brand":"Ferrari","name":"212F2","wiki":"Ferrari 212F2"},{"brand":"Ferrari","name":"225S","wiki":"Ferrari 225S"},{"brand":"Ferrari","name":"250","wiki":"Ferrari 250"},{"brand":"Ferrari","name":"250 GT","wiki":"Ferrari 250 GT"},{"brand":"Ferrari","name":"250 GT 2+2","wiki":"Ferrari 250 GT 2+2"},{"brand":"Ferrari","name":"250 GT Berlinetta SWB","prod":"176","wiki":"Ferrari 250 GT Berlinetta SWB"},{"brand":"Ferrari","name":"250 GT Coupé","wiki":"Ferrari 250 GT Coupé"},{"brand":"Ferrari","name":"250 GTO","prod":"36","wiki":"Ferrari 250 GTO"},{"brand":"Ferrari","name":"250LM","prod":"32","wiki":"Ferrari 250LM"},{"brand":"Ferrari","name":"250MM","prod":"31","wiki":"Ferrari 250MM"},{"brand":"Ferrari","name":"250P","wiki":"Ferrari 250P"},{"brand":"Ferrari","name":"250S","wiki":"Ferrari 250S"},{"brand":"Ferrari","name":"275","wiki":"Ferrari 275"},{"brand":"Ferrari","name":"288 GTO","prod":"272","wiki":"Ferrari 288 GTO"},{"brand":"Ferrari","name":"290S","wiki":"Ferrari 290S"},{"brand":"Ferrari","name":"308","wiki":"Ferrari 308"},{"brand":"Ferrari","name":"315S","wiki":"Ferrari 315S"},{"brand":"Ferrari","name":"328","wiki":"Ferrari 328"},{"brand":"Ferrari","name":"330","wiki":"Ferrari 330"},{"brand":"Ferrari","name":"330 America","wiki":"Ferrari 330 America"},{"brand":"Ferrari","name":"330 GT 2+2","wiki":"Ferrari 330 GT 2+2"},{"brand":"Ferrari","name":"330LMB","wiki":"Ferrari 330LMB"},{"brand":"Ferrari","name":"340","wiki":"Ferrari 340"},{"brand":"Ferrari","name":"340 America","prod":"23","wiki":"Ferrari 340 America"},{"brand":"Ferrari","name":"340MM","wiki":"Ferrari 340MM"},{"brand":"Ferrari","name":"342 America","wiki":"Ferrari 342 America"},{"brand":"Ferrari","name":"348","wiki":"Ferrari 348"},{"brand":"Ferrari","name":"360","wiki":"Ferrari 360"},{"brand":"Ferrari","name":"365","wiki":"Ferrari 365"},{"brand":"Ferrari","name":"365 GT 2+2","wiki":"Ferrari 365 GT 2+2"},{"brand":"Ferrari","name":"365 GT4 2+2","wiki":"Ferrari 365 GT4 2+2"},{"brand":"Ferrari","name":"365 GTC/4","wiki":"Ferrari 365 GTC/4"},{"brand":"Ferrari","name":"375","wiki":"Ferrari 375"},{"brand":"Ferrari","name":"375 America","wiki":"Ferrari 375 America"},{"brand":"Ferrari","name":"375 Plus","wiki":"Ferrari 375 Plus"},{"brand":"Ferrari","name":"375MM","wiki":"Ferrari 375MM"},{"brand":"Ferrari","name":"400","wiki":"Ferrari 400"},{"brand":"Ferrari","name":"410 Superamerica","wiki":"Ferrari 410 Superamerica"},{"brand":"Ferrari","name":"456","wiki":"Ferrari 456"},{"brand":"Ferrari","name":"488","wiki":"Ferrari 488"},{"brand":"Ferrari","name":"500","wiki":"Ferrari 500"},{"brand":"Ferrari","name":"500 Superfast","prod":"37","wiki":"Ferrari 500 Superfast"},{"brand":"Ferrari","name":"550","wiki":"Ferrari 550"},{"brand":"Ferrari","name":"575","wiki":"Ferrari 575"},{"brand":"Ferrari","name":"599","wiki":"Ferrari 599"},{"brand":"Ferrari","name":"612 Scaglietti","wiki":"Ferrari 612 Scaglietti"},{"brand":"Ferrari","name":"640","wiki":"Ferrari 640"},{"brand":"Ferrari","name":"735S Spyder","wiki":"Ferrari 735S Spider"},{"brand":"Ferrari","name":"812 Superfast","wiki":"Ferrari 812"},{"brand":"Ferrari","name":"849 Testarossa","wiki":"Ferrari 849 Testarossa"},{"brand":"Ferrari","name":"860 Monza","wiki":"Ferrari 860 Monza"},{"brand":"Ferrari","name":"Abarth 695 Tributo Ferrari","wiki":"Abarth 695 Tributo Ferrari"},{"brand":"Ferrari","name":"Amalfi","wiki":"Ferrari Amalfi"},{"brand":"Ferrari","name":"America","wiki":"Ferrari America"},{"brand":"Ferrari","name":"California","wiki":"Ferrari California"},{"brand":"Ferrari","name":"Dino 166F2","wiki":"Ferrari Dino 166 F2"},{"brand":"Ferrari","name":"Dino 206 S","wiki":"Ferrari Dino 206S"},{"brand":"Ferrari","name":"Dino 246","wiki":"Ferrari Dino 246"},{"brand":"Ferrari","name":"Dino 308 GT 4","wiki":"Ferrari Dino 308 GT 4"},{"brand":"Ferrari","name":"Enzo Ferrari","prod":"498","wiki":"Ferrari Enzo Ferrari"},{"brand":"Ferrari","name":"F1/86","wiki":"Ferrari F1/86"},{"brand":"Ferrari","name":"F1/87","wiki":"Ferrari F1/87"},{"brand":"Ferrari","name":"F12","wiki":"Ferrari F12"},{"brand":"Ferrari","name":"F355","wiki":"Ferrari F355"},{"brand":"Ferrari","name":"F40","prod":"1337","wiki":"Ferrari F40"},{"brand":"Ferrari","name":"F430","wiki":"Ferrari F430"},{"brand":"Ferrari","name":"F50","prod":"377","wiki":"Ferrari F50"},{"brand":"Ferrari","name":"F8 Tributo","wiki":"Ferrari F8 Tributo"},{"brand":"Ferrari","name":"F80","prod":"799","wiki":"Ferrari F80"},{"brand":"Ferrari","name":"FF","wiki":"Ferrari FF"},{"brand":"Ferrari","name":"FXX K","prod":"32","wiki":"Ferrari FXX K"},{"brand":"Ferrari","name":"GTC4Lusso","wiki":"Ferrari GTC4Lusso"},{"brand":"Ferrari","name":"Mondial","prod":"6149","wiki":"Ferrari Mondial"},{"brand":"Ferrari","name":"Monza SP","wiki":"Ferrari Monza SP"},{"brand":"Ferrari","name":"Portofino","wiki":"Ferrari Portofino"},{"brand":"Ferrari","name":"SF90 Stradale","wiki":"Ferrari SF90 Stradale"},{"brand":"Ferrari","name":"SP12 EC","wiki":"Ferrari SP12 EC"},{"brand":"Ferrari","name":"Superfast","wiki":"Ferrari Superfast"},{"brand":"Ferrari","name":"Testarossa","wiki":"Ferrari Testarossa"},{"brand":"Mercedes","name":"W 06","from":1928,"wiki":"Mercedes-Benz W 06"},{"brand":"Mercedes","name":"F 700","from":2005,"wiki":"Mercedes-Benz F 700"},{"brand":"Mercedes","name":"NCV3","from":2006,"wiki":"Mercedes-Benz NCV3"},{"brand":"Mercedes","name":"170 S","wiki":"Mercedes-Benz 170 S"},{"brand":"Mercedes","name":"300 SEL 6.3","wiki":"Mercedes-Benz 300 SEL 6.3"},{"brand":"Mercedes","name":"300 SLR","wiki":"Mercedes-Benz 300 SLR"},{"brand":"Mercedes","name":"450 SEL 6.9","wiki":"Mercedes-Benz 450 SEL 6.9"},{"brand":"Mercedes","name":"540 K","wiki":"Mercedes-Benz 540 K"},{"brand":"Mercedes","name":"Accelo","wiki":"Mercedes-Benz Accelo"},{"brand":"Mercedes","name":"Baureihe 123","wiki":"Mercedes-Benz Baureihe 123"},{"brand":"Mercedes","name":"C 590","wiki":"Mercedes-AMG C 590"},{"brand":"Mercedes","name":"C11","wiki":"Mercedes-Benz C11"},{"brand":"Mercedes","name":"GLA","wiki":"Mercedes-Benz GLA"},{"brand":"Mercedes","name":"GT 4-Türer","wiki":"Mercedes-AMG GT 4-Türer"},{"brand":"Mercedes","name":"Harburger Transporter","wiki":"Harburger Transporter"},{"brand":"Mercedes","name":"L 911","wiki":"Mercedes-Benz L 911"},{"brand":"Mercedes","name":"MB 100","wiki":"Mercedes-Benz MB 100"},{"brand":"Mercedes","name":"Mercedes 15/70/100 PS","wiki":"Mercedes 15/70/100 PS"},{"brand":"Mercedes","name":"Mercedes 24/100/140 PS","wiki":"Mercedes 24/100/140 PS"},{"brand":"Mercedes","name":"Mercedes 35 PS","wiki":"Mercedes 35 PS"},{"brand":"Mercedes","name":"Mercedes-Simplex","wiki":"Mercedes-Simplex"},{"brand":"Mercedes","name":"One","wiki":"Mercedes-AMG One"},{"brand":"Mercedes","name":"R 232","wiki":"Mercedes-AMG R 232"},{"brand":"Mercedes","name":"T 80","prod":"1","wiki":"Mercedes-Benz T 80"},{"brand":"Mercedes","name":"W 02","wiki":"Mercedes-Benz W 02"},{"brand":"Mercedes","name":"W 03","wiki":"Mercedes-Benz W 03"},{"brand":"Mercedes","name":"W 07","wiki":"Mercedes-Benz W 07"},{"brand":"Mercedes","name":"W 08","wiki":"Mercedes-Benz W 08"},{"brand":"Mercedes","name":"W 10","wiki":"Mercedes-Benz W 10"},{"brand":"Mercedes","name":"W 100","prod":"2677","wiki":"Mercedes-Benz W 100"},{"brand":"Mercedes","name":"W 103","wiki":"Mercedes-Benz W 103"},{"brand":"Mercedes","name":"W 105","prod":"27845","wiki":"Mercedes-Benz W 105"},{"brand":"Mercedes","name":"W 11","wiki":"Mercedes-Benz W 11"},{"brand":"Mercedes","name":"W 142","wiki":"Mercedes-Benz W 142"},{"brand":"Mercedes","name":"W 143","wiki":"Mercedes-Benz W 143"},{"brand":"Mercedes","name":"W 153","wiki":"Mercedes-Benz W 153"},{"brand":"Mercedes","name":"W 166","wiki":"Mercedes-Benz W 166"},{"brand":"Mercedes","name":"W 18","wiki":"Mercedes-Benz W 18"},{"brand":"Mercedes","name":"W 186","wiki":"Mercedes-Benz W 186"},{"brand":"Mercedes","name":"W 187","wiki":"Mercedes-Benz W 187"},{"brand":"Mercedes","name":"W 189","wiki":"Mercedes-Benz W 189"},{"brand":"Mercedes","name":"W 21","wiki":"Mercedes-Benz W 21"},{"brand":"Mercedes","name":"W 22","wiki":"Mercedes-Benz W 22"},{"brand":"Mercedes","name":"W 31","wiki":"Mercedes-Benz W 31"},{"brand":"Mercedes","name":"W 414","wiki":"Mercedes-Benz W 414"},{"brand":"Mercedes","name":"W 638","wiki":"Mercedes-Benz W 638"},{"brand":"Mercedes","name":"W901/5","wiki":"Mercedes-Benz W901/5"},{"brand":"Mercedes","name":"X 204","wiki":"Mercedes-Benz X 204"},{"brand":"Mercedes","name":"X 290","wiki":"Mercedes-AMG X 290"},{"brand":"Porsche","name":"356 Nr. 1 Roadster","from":1948,"wiki":"Porsche 356 Nr. 1 Roadster"},{"brand":"Porsche","name":"968","from":1991,"wiki":"Porsche 968"},{"brand":"Porsche","name":"356","wiki":"Porsche 356"},{"brand":"Porsche","name":"550","prod":"90","wiki":"Porsche 550"},{"brand":"Porsche","name":"597","wiki":"Porsche 597"},{"brand":"Porsche","name":"718","wiki":"Porsche 718"},{"brand":"Porsche","name":"901","wiki":"Porsche 901"},{"brand":"Porsche","name":"904","wiki":"Porsche 904"},{"brand":"Porsche","name":"906","wiki":"Porsche 906"},{"brand":"Porsche","name":"907","wiki":"Porsche 907"},{"brand":"Porsche","name":"908","wiki":"Porsche 908"},{"brand":"Porsche","name":"910","wiki":"Porsche 910"},{"brand":"Porsche","name":"911","wiki":"Porsche 911 (1963)"},{"brand":"Porsche","name":"912","wiki":"Porsche 912"},{"brand":"Porsche","name":"914","prod":"118978","wiki":"Porsche 914"},{"brand":"Porsche","name":"918","wiki":"Porsche 918"},{"brand":"Porsche","name":"924","wiki":"Porsche 924"},{"brand":"Porsche","name":"928","wiki":"Porsche 928"},{"brand":"Porsche","name":"930","wiki":"Porsche 930"},{"brand":"Porsche","name":"934","wiki":"Porsche 934"},{"brand":"Porsche","name":"944","wiki":"Porsche 944"},{"brand":"Porsche","name":"959","wiki":"Porsche 959"},{"brand":"Porsche","name":"964","wiki":"Porsche 964"},{"brand":"Porsche","name":"982","wiki":"Porsche 718 Cayman (Typ 982)"},{"brand":"Porsche","name":"991","wiki":"Porsche 991"},{"brand":"Porsche","name":"992","wiki":"Porsche 992"},{"brand":"Porsche","name":"993","wiki":"Porsche 993"},{"brand":"Porsche","name":"996","wiki":"Porsche 996"},{"brand":"Porsche","name":"997","wiki":"Porsche 997"},{"brand":"Porsche","name":"Carrera","wiki":"Porsche Carrera"},{"brand":"Porsche","name":"Carrera GT","prod":"1270","wiki":"Porsche Carrera GT"},{"brand":"Porsche","name":"Cayenne","wiki":"Porsche Cayenne (Typ 92A)"},{"brand":"Porsche","name":"Cayenne","wiki":"Porsche Cayenne (Typ 9PA)"},{"brand":"Porsche","name":"Cayenne","wiki":"Porsche Cayenne (Typ PO536)"},{"brand":"Porsche","name":"Cayenne (Typ E4)","wiki":"Porsche Cayenne (Typ E4)"},{"brand":"Porsche","name":"Cayman","wiki":"Porsche Cayman"},{"brand":"Porsche","name":"Cayman I","wiki":"Porsche Cayman (Typ 987c)"},{"brand":"Porsche","name":"Cayman II","wiki":"Porsche Cayman (Typ 981c)"},{"brand":"Porsche","name":"Macan","wiki":"Porsche Macan"},{"brand":"Porsche","name":"Macan","wiki":"Porsche Macan (Typ XAB)"},{"brand":"Porsche","name":"Macan (Typ 95B)","wiki":"Porsche Macan (Typ 95B)"},{"brand":"Porsche","name":"RS Spyder","wiki":"Porsche RS Spyder"},{"brand":"Porsche","name":"TWR-Porsche WSC-95","wiki":"TWR-Porsche WSC-95"},{"brand":"Porsche","name":"Targa","wiki":"Porsche Targa"},{"brand":"Porsche","name":"Taycan","wiki":"Porsche Taycan"}];
+
+/* ===================== UI-Logik ===================== */
+const brandSel = document.getElementById('brand');
+const modelSel = document.getElementById('model');
+const result   = document.getElementById('result');
+const placeholder = document.getElementById('placeholder');
+const countEl  = document.getElementById('count');
+
+const BRANDS = ['Ferrari','Porsche','Mercedes'];
+const BRAND_LABEL = {Ferrari:'Ferrari', Porsche:'Porsche', Mercedes:'Mercedes'};
+
+/* HTML-sicheres Escaping für Attributwerte/Text (Namen können ", &, < enthalten) */
+function esc(s){
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* Sauberer Suchbegriff für Bilder/Marktlinks: Klammern (z. B. „(W198)") und
+   Zierzitate entfernen, damit die Suche greift. */
+function cleanName(name){
+  return (name||'')
+    .replace(/\([^)]*\)/g,'')
+    .replace(/[„“”‚‘’"']/g,'')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+
+/* Wikidata-Liste (unten eingefügt) mit den kuratierten Daten verschmelzen.
+   Kuratierte Einträge haben Vorrang; Duplikate werden per Namensschlüssel entfernt. */
+function normKey(s){
+  return (s||'').toLowerCase()
+    .replace(/mercedes[-\s]?(benz|amg)?|ferrari|porsche/g,'')
+    .replace(/[^a-z0-9]/g,'');
+}
+function mergeWikidata(){
+  if(typeof WIKIDATA_EXTRA === 'undefined') return;
+  BRANDS.forEach(brand => {
+    if(!DATA[brand]) DATA[brand] = [];
+    const keys = DATA[brand].map(m => normKey(m.name)).filter(Boolean);
+    WIKIDATA_EXTRA.forEach(w => {
+      if(w.brand !== brand) return;
+      const k = normKey(w.name);
+      if(!k) return;
+      const dup = keys.includes(k) || (k.length >= 3 && keys.some(c => c && c.startsWith(k)));
+      if(dup) return;
+      keys.push(k);
+      DATA[brand].push({
+        name: w.name, from: w.from, prod: w.prod, wiki: w.wiki, source: 'wikidata',
+        note: 'Basisdaten aus Wikipedia – Bildergalerie, Marktangebote und „Frag Claude\" unten liefern weitere Details.'
+      });
+    });
+  });
+}
+
+function updateCount(){
+  const parts = BRANDS.map(b => `${DATA[b].length} ${BRAND_LABEL[b]}`);
+  const total = BRANDS.reduce((n,b) => n + DATA[b].length, 0);
+  countEl.textContent = `${total} Modelle in der Datenbank · ` + parts.join(' · ');
+}
+
+mergeWikidata();
+updateCount();
+
+brandSel.addEventListener('change', () => {
+  const brand = brandSel.value;
+  document.body.setAttribute('data-brand', brand || 'Ferrari');
+  modelSel.innerHTML = '';
+  result.style.display = 'none';
+  placeholder.style.display = 'block';
+
+  if(!brand){
+    modelSel.disabled = true;
+    modelSel.innerHTML = '<option value="">— zuerst Marke wählen —</option>';
+    return;
+  }
+  modelSel.disabled = false;
+  const list = [...DATA[brand]].sort((a,b)=> (a.from||9999) - (b.from||9999) || a.name.localeCompare(b.name));
+  modelSel.innerHTML = '<option value="">— Modell auswählen —</option>' +
+    list.map(m => `<option value="${esc(m.name)}">${esc(m.name)}${m.from? ' ('+m.from+')':''}</option>`).join('');
+});
+
+modelSel.addEventListener('change', () => {
+  const brand = brandSel.value, name = modelSel.value;
+  if(!brand || !name){ result.style.display='none'; placeholder.style.display='block'; return; }
+  const car = DATA[brand].find(m => m.name === name);
+  render(brand, car);
+});
+
+function years(c){
+  if(!c.from) return '';
+  return c.to ? `gebaut ${c.from}–${c.to}` : `gebaut ab ${c.from}`;
+}
+
+function specRow(k,v){ return v ? `<div class="spec"><div class="k">${k}</div><div class="v">${v}</div></div>` : ''; }
+
+function marketLinks(brand, car){
+  const q = encodeURIComponent(`${brand} ${cleanName(car.name)}`);
+  const items = [
+    {n:'mobile.de', c:'#f60', d:'Aktuelle Inserate', u:`https://suchen.mobile.de/fahrzeuge/search.html?q=${q}`},
+    {n:'AutoScout24', c:'#ffd000', tc:'#222', d:'Aktuelle Inserate', u:`https://www.autoscout24.de/lst?q=${q}`},
+    {n:'classic.com', c:'#111', d:'Sammler-Preise & Trends', u:`https://www.classic.com/search/?q=${q}`},
+    {n:"RM Sotheby's", c:'#7a1f2b', d:'Auktionen', u:`https://rmsothebys.com/search?searchTerm=${q}`},
+    {n:'Bring a Trailer', c:'#1a7', d:'US-Auktionen', u:`https://bringatrailer.com/search/?q=${q}`}
+  ];
+  return items.map(i => {
+    const initials = i.n.replace(/[^A-Za-z]/g,'').slice(0,2).toUpperCase();
+    return `<a class="market" href="${i.u}" target="_blank" rel="noopener">
+      <span class="logo" style="background:${i.c};color:${i.tc||'#fff'}">${initials}</span>
+      <span>${i.n}<small>${i.d}</small></span></a>`;
+  }).join('');
+}
+
+function investBlock(car){
+  const labels = {hoch:'★ Hohes Wertsteigerungs-Potenzial', mittel:'◆ Solide / Aufwärtstrend', fahr:'● Eher Fahrauto als Wertanlage'};
+  if(car.invest){
+    const lv = car.invest.level;
+    return `<span class="rating ${lv}">${labels[lv]}</span>
+      <p>${car.invest.text}</p>`;
+  }
+  return `<span class="rating fahr">● Keine Einschätzung hinterlegt</span>
+    <p>Für dieses Modell liegt noch keine Sammler-Einschätzung vor. Tipp: Stückzahl, Alter und Sonderstatus (z. B. limitierte Serie, letztes seiner Art) sind die wichtigsten Werttreiber.</p>`;
+}
+
+function render(brand, car){
+  placeholder.style.display = 'none';
+  result.style.display = 'block';
+
+  const specs = [
+    specRow('Marke', brand),
+    specRow('Bauzeit', car.from ? (car.to ? car.from+'–'+car.to : 'ab '+car.from) : ''),
+    specRow('Leistung', car.power),
+    specRow('Motor', car.engine),
+    specRow('Stückzahl', car.prod),
+    specRow('0–100 km/h', car.accel),
+    specRow('Höchstgeschw.', car.vmax),
+    specRow('Antrieb', car.drive)
+  ].join('');
+
+  result.innerHTML = `
+    <div class="titlebar">
+      <h2>${car.name}</h2>
+      <span class="badge">${brand}</span>
+      <span class="years">${years(car)}</span>
+    </div>
+
+    <section class="block">
+      <h3><span class="ico">📊</span> Fahrzeugdaten</h3>
+      <div id="hero-wrap"></div>
+      <div class="specs">${specs}</div>
+      ${car.note ? `<p class="note">${car.note}</p>`:''}
+    </section>
+
+    <section class="block">
+      <h3><span class="ico">🏷️</span> Aktuelle Angebote im Markt</h3>
+      <div class="market-grid">${marketLinks(brand, car)}</div>
+      <p class="market-hint">Die Buttons öffnen die aktuelle Trefferliste beim jeweiligen Portal in einem neuen Tab.</p>
+    </section>
+
+    <section class="block">
+      <h3><span class="ico">💎</span> Einschätzung für Händler &amp; Sammler</h3>
+      <div class="invest">${investBlock(car)}</div>
+    </section>
+
+    <section class="block">
+      <h3><span class="ico">❓</span> Frag Claude zu diesem Auto</h3>
+      <div id="ask-thread" class="ask-thread"></div>
+      <div id="ask-examples" class="ask-examples">
+        <button class="ask-chip" type="button">Was ist das Besondere an diesem Auto?</button>
+        <button class="ask-chip" type="button">Wie schnell ist es genau?</button>
+        <button class="ask-chip" type="button">Was kostet es heute ungefähr?</button>
+        <button class="ask-chip" type="button">Erkläre es für ein 6-jähriges Kind</button>
+      </div>
+      <div class="ask-input-row">
+        <input id="ask-input" class="ask-input" type="text" placeholder="Eigene Frage eingeben und Enter drücken …" autocomplete="off">
+        <button id="ask-send" class="ask-send" type="button">Fragen</button>
+      </div>
+      <div class="ask-key-note" id="ask-key-note"></div>
+    </section>
+
+    <section class="block">
+      <h3><span class="ico">📷</span> Bildergalerie</h3>
+      <div id="gallery" class="gallery"></div>
+      <div id="gallery-status" class="loading">Bilder werden geladen …</div>
+    </section>
+  `;
+
+  result.scrollIntoView({behavior:'smooth', block:'start'});
+
+  loadHero(car);
+  loadGallery(brand, car);
+  setupAsk(brand, car);
+}
+
+/* ============ „Frag Claude" – Inline-Chat über die Anthropic-API ============
+   Modell leicht änderbar: claude-opus-4-8 (am stärksten),
+   günstiger: claude-sonnet-4-6, am günstigsten: claude-haiku-4-5            */
+const CLAUDE_MODEL = "claude-opus-4-8";
+
+function getApiKey(){ return localStorage.getItem("anthropic_api_key") || ""; }
+function setApiKey(k){ localStorage.setItem("anthropic_api_key", k.trim()); }
+function clearApiKey(){ localStorage.removeItem("anthropic_api_key"); }
+
+function promptForKey(){
+  const k = window.prompt(
+    "Einmalig: Anthropic API-Schlüssel eingeben (beginnt mit 'sk-ant-…').\n"+
+    "Er wird nur lokal in diesem Browser gespeichert und direkt an Anthropic gesendet."
+  );
+  if(k && k.trim()){ setApiKey(k); return true; }
+  return false;
+}
+
+function carContext(brand, car){
+  const parts = [`Marke: ${brand}`, `Modell: ${car.name}`];
+  if(car.from)   parts.push(`Bauzeit: ${car.from}${car.to ? '–'+car.to : ' bis heute'}`);
+  if(car.power)  parts.push(`Leistung: ${car.power}`);
+  if(car.engine) parts.push(`Motor: ${car.engine}`);
+  if(car.prod)   parts.push(`Stückzahl: ${car.prod}`);
+  if(car.accel)  parts.push(`0–100 km/h: ${car.accel}`);
+  if(car.vmax)   parts.push(`Höchstgeschwindigkeit: ${car.vmax}`);
+  if(car.note)   parts.push(`Hinweis: ${car.note}`);
+  if(car.invest) parts.push(`Sammler-Einschätzung: ${car.invest.text}`);
+  return parts.join("\n");
+}
+
+let askState = null; // {brand, car, history:[], busy:false}
+
+function setupAsk(brand, car){
+  askState = { brand, car, history: [], busy: false };
+  const thread = document.getElementById('ask-thread');
+  const input  = document.getElementById('ask-input');
+  const send   = document.getElementById('ask-send');
+  const note   = document.getElementById('ask-key-note');
+  if(!thread) return;
+  thread.innerHTML = '';
+
+  function renderKeyNote(){
+    if(getApiKey()){
+      note.innerHTML = 'Antworten von Claude (Modell: '+CLAUDE_MODEL+'). '+
+        '<a id="ask-clear-key">API-Schlüssel ändern/löschen</a>';
+      const c = document.getElementById('ask-clear-key');
+      if(c) c.onclick = () => { clearApiKey(); renderKeyNote(); };
+    } else {
+      note.innerHTML = 'Noch kein API-Schlüssel hinterlegt. '+
+        '<a id="ask-set-key">Jetzt eingeben</a> (wird nur lokal in diesem Browser gespeichert).';
+      const s = document.getElementById('ask-set-key');
+      if(s) s.onclick = () => { if(promptForKey()) renderKeyNote(); };
+    }
+  }
+  renderKeyNote();
+
+  function addBubble(text, cls){
+    const div = document.createElement('div');
+    div.className = 'ask-msg ' + cls;
+    div.textContent = text;
+    thread.appendChild(div);
+    thread.scrollIntoView({behavior:'smooth', block:'nearest'});
+    return div;
+  }
+
+  async function ask(question){
+    question = (question || '').trim();
+    if(!question || askState.busy) return;
+    if(!getApiKey() && !promptForKey()){ renderKeyNote(); return; }
+    renderKeyNote();
+
+    askState.busy = true; send.disabled = true; input.value = '';
+    addBubble(question, 'user');
+    const pending = addBubble('Claude denkt nach …', 'bot thinking');
+
+    askState.history.push({ role:'user', content: question });
+    try{
+      const answer = await callClaude(askState.brand, askState.car, askState.history);
+      pending.classList.remove('thinking');
+      pending.textContent = answer;
+      askState.history.push({ role:'assistant', content: answer });
+    }catch(e){
+      pending.classList.remove('thinking');
+      pending.classList.add('err');
+      pending.textContent = e.message || 'Fehler bei der Anfrage.';
+      askState.history.pop(); // Frage zurücknehmen, damit man es erneut versuchen kann
+    }finally{
+      askState.busy = false; send.disabled = false; input.focus();
+    }
+  }
+
+  send.onclick = () => ask(input.value);
+  input.onkeydown = (e) => { if(e.key === 'Enter'){ e.preventDefault(); ask(input.value); } };
+  document.querySelectorAll('#ask-examples .ask-chip').forEach(chip => {
+    chip.onclick = () => ask(chip.textContent);
+  });
+}
+
+async function callClaude(brand, car, history){
+  const apiKey = getApiKey();
+  const system =
+    "Du bist ein freundlicher, sachkundiger Experte für klassische und aktuelle "+
+    "Ferrari- und Porsche-Modelle. Antworte auf Deutsch, kurz und verständlich. "+
+    "Die Fragen drehen sich um folgendes Fahrzeug:\n\n" + carContext(brand, car) +
+    "\n\nBleibe sachlich und ehrlich; wenn du etwas nicht sicher weißt, sag das. "+
+    "Wenn jemand um eine kindgerechte Erklärung bittet, erkläre es einfach und begeistert.";
+
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify({
+      model: CLAUDE_MODEL,
+      max_tokens: 1024,
+      system: system,
+      messages: history
+    })
+  });
+
+  if(!res.ok){
+    let detail = '';
+    try{ const j = await res.json(); detail = j.error && j.error.message ? j.error.message : ''; }catch(_){}
+    if(res.status === 401) throw new Error("API-Schlüssel ungültig. Bitte über den Link unten neu eingeben.");
+    if(res.status === 429) throw new Error("Zu viele Anfragen oder Kontingent erschöpft. Bitte später erneut versuchen.");
+    if(res.status === 400 && /credit|balance|billing/i.test(detail))
+      throw new Error("Anthropic-Konto ohne Guthaben. Bitte im Anthropic-Konto Guthaben aufladen.");
+    throw new Error("Fehler "+res.status+(detail ? ": "+detail : "")+".");
+  }
+  const data = await res.json();
+  const text = (data.content || [])
+    .filter(b => b.type === 'text')
+    .map(b => b.text)
+    .join('\n')
+    .trim();
+  return text || "(Keine Antwort erhalten.)";
+}
+
+/* ---- Hero-Bild aus Wikipedia (de) ---- */
+async function loadHero(car){
+  if(!car.wiki) return;
+  const title = car.wiki.split('#')[0];
+  try{
+    const r = await fetch(`https://de.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+    if(!r.ok) return;
+    const j = await r.json();
+    const img = (j.originalimage && j.originalimage.source) || (j.thumbnail && j.thumbnail.source);
+    if(img){
+      const wrap = document.getElementById('hero-wrap');
+      if(wrap) wrap.innerHTML = `<img class="hero-img" src="${img}" alt="${car.name}" loading="lazy">`;
+    }
+  }catch(e){/* offline o. ä. – einfach kein Hero */}
+}
+
+/* ---- Galerie aus Wikimedia Commons ---- */
+async function loadGallery(brand, car){
+  const status = document.getElementById('gallery-status');
+  const grid = document.getElementById('gallery');
+  const search = `${brand} ${cleanName(car.name)}`;
+  const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search`+
+    `&gsrsearch=${encodeURIComponent(search)}&gsrnamespace=6&gsrlimit=14`+
+    `&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=420&format=json&origin=*`;
+  try{
+    const r = await fetch(url);
+    const j = await r.json();
+    const pages = j.query && j.query.pages ? Object.values(j.query.pages) : [];
+    const imgs = pages
+      .map(p => p.imageinfo && p.imageinfo[0])
+      .filter(Boolean)
+      .filter(i => /\.(jpe?g|png)$/i.test(i.url))
+      .slice(0,9);
+    if(!imgs.length){
+      status.innerHTML = `Keine passenden Bilder gefunden. `+
+        `<a href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(search)}" target="_blank" rel="noopener">Auf Wikimedia Commons suchen ↗</a>`;
+      return;
+    }
+    grid.innerHTML = imgs.map(i => {
+      const meta = i.extmetadata || {};
+      const artist = meta.Artist ? meta.Artist.value.replace(/<[^>]+>/g,'').slice(0,60) : 'Wikimedia Commons';
+      const lic = meta.LicenseShortName ? meta.LicenseShortName.value : '';
+      return `<figure>
+        <a href="${i.descriptionurl||i.url}" target="_blank" rel="noopener">
+          <img src="${i.thumburl||i.url}" alt="${car.name}" loading="lazy">
+        </a>
+        <figcaption>© ${artist}${lic? ' · '+lic:''}</figcaption>
+      </figure>`;
+    }).join('');
+    status.style.display = 'none';
+  }catch(e){
+    status.innerHTML = `Galerie konnte nicht geladen werden (Internet nötig). `+
+      `<a href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(search)}" target="_blank" rel="noopener">Direkt bei Wikimedia Commons suchen ↗</a>`;
+  }
+}
+</script>
+</body>
+</html>
